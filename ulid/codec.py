@@ -46,7 +46,10 @@ def decode_timestamp(timestamp: TimestampPrimitive) -> ulid.Timestamp:
     if isinstance(timestamp, datetime.datetime):
         timestamp = timestamp.timestamp()
     if isinstance(timestamp, (int, float)):
-        timestamp = int(timestamp * 1000.0).to_bytes(6, byteorder='big')
+        try:
+            timestamp = int(timestamp * 1000.0).to_bytes(6, byteorder='big')
+        except OverflowError as exc:
+            raise ValueError('Expects timestamp to be 48 bits') from exc
     elif isinstance(timestamp, str):
         timestamp = base32.decode_timestamp(timestamp)
     elif isinstance(timestamp, memoryview):
