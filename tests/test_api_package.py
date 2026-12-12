@@ -598,6 +598,12 @@ def test_from_timestamp_float_returns_ulid_instance(api):
     assert int(instance.timestamp().timestamp) == int(value)
 
 
+@pytest.mark.parametrize('timestamp', [-1, 2**48, float(2**48)])
+def test_from_timestamp_with_out_of_range_number_raises(api, timestamp):
+    with pytest.raises(ValueError, match=TIMESTAMP_SIZE_EXC_REGEX):
+        api.from_timestamp(timestamp)
+
+
 def test_from_timestamp_str_returns_ulid_instance(api, valid_bytes_48):
     """
     Assert that :func:`~ulid.api.from_timestamp` returns a new :class:`~ulid.ulid.ULID` instance
